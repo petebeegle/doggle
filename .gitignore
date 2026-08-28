@@ -1,0 +1,5 @@
+node_modules/
+server/doggle.db
+server/doggle.db-shm
+server/doggle.db-wal
+.claude/

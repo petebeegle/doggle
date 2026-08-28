@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Doggle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Doggle</h1>
+    <p class="tagline">Guess today's dog name. <span id="date-label"></span></p>
+  </header>
+
+  <main>
+    <div class="dog-wrap">
+      <img id="dog" alt="Today's dog" />
+    </div>
+
+    <div id="board" class="board"></div>
+
+    <div id="message" class="message"></div>
+
+    <button id="new-dog" class="new-dog" hidden>New Dog</button>
+
+    <div id="keyboard" class="keyboard"></div>
+
+    <section id="leaderboard" class="leaderboard"></section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
