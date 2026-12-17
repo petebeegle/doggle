@@ -151,6 +151,10 @@ async function submitScore(won) {
 function submitGuess() {
   if (currentGuess.length !== WORD_LENGTH) {
     setMessage("Need 6 letters.");
+    const row = getRow(currentRow);
+    row.classList.remove("shake");
+    void row.offsetWidth;
+    row.classList.add("shake");
     return;
   }
   setMessage("");
@@ -160,6 +164,7 @@ function submitGuess() {
   if (currentGuess === answer) {
     gameOver = true;
     setMessage("🎉 You got it!");
+    launchDogFireworks();
     submitScore(true);
     return;
   }
@@ -172,6 +177,77 @@ function submitGuess() {
     setMessage(`Out of guesses — the dog was ${answer}.`);
     submitScore(false);
   }
+}
+
+const DOG_EMOJI = ["🐶", "🐕", "🐩", "🦮", "🐕‍🦺", "🐾", "🌭"];
+
+function launchDogFireworks() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = document.createElement("div");
+  layer.className = "fireworks";
+  document.body.appendChild(layer);
+
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const launchSpeed = Math.min(H * 0.034, 30);
+  const gravity = 0.4;
+  const pieces = [];
+
+  // spread: degrees of fan around `aim` (-90 = straight up); 360 = full ring
+  function burst({ x, y, delay, count, aim, spread, speed, life }) {
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement("span");
+      el.textContent = DOG_EMOJI[Math.floor(Math.random() * DOG_EMOJI.length)];
+      el.style.fontSize = `${22 + Math.random() * 30}px`;
+      el.style.opacity = "0";
+      layer.appendChild(el);
+      const angle = (aim + (Math.random() - 0.5) * spread) * (Math.PI / 180);
+      const v = speed * (0.45 + Math.random() * 0.55);
+      pieces.push({
+        el, x, y,
+        vx: Math.cos(angle) * v,
+        vy: Math.sin(angle) * v,
+        spin: (Math.random() - 0.5) * 12,
+        rot: 0,
+        born: delay + Math.random() * 250,
+        life: life * (0.8 + Math.random() * 0.4),
+      });
+    }
+  }
+
+  // main launch from the bottom center, in three waves
+  burst({ x: W / 2, y: H, delay: 0, count: 50, aim: -90, spread: 90, speed: launchSpeed, life: 4200 });
+  burst({ x: W / 2, y: H, delay: 450, count: 40, aim: -90, spread: 130, speed: launchSpeed * 0.85, life: 4200 });
+  burst({ x: W / 2, y: H, delay: 900, count: 40, aim: -90, spread: 160, speed: launchSpeed * 0.7, life: 4200 });
+  // two ring bursts, upper left and upper right
+  const ring = { y: H * 0.3, count: 36, aim: -90, spread: 360, speed: Math.min(H * 0.016, 14), life: 3600 };
+  burst({ ...ring, x: W * 0.22, delay: 1100 });
+  burst({ ...ring, x: W * 0.78, delay: 1500 });
+
+  const start = performance.now();
+  let last = start;
+  let end = 0;
+  for (const p of pieces) end = Math.max(end, p.born + p.life);
+
+  function frame(now) {
+    const age = now - start;
+    const step = Math.min((now - last) / 16.67, 3);
+    last = now;
+    for (const p of pieces) {
+      const t = age - p.born;
+      if (t < 0) continue;
+      p.vy += gravity * step;
+      p.vx *= Math.pow(0.992, step);
+      p.x += p.vx * step;
+      p.y += p.vy * step;
+      p.rot += p.spin * step;
+      p.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) rotate(${p.rot}deg)`;
+      p.el.style.opacity = String(Math.max(0, Math.min(1, (p.life - t) / 800)));
+    }
+    if (age < end) requestAnimationFrame(frame);
+    else layer.remove();
+  }
+  requestAnimationFrame(frame);
 }
 
 function handleKey(key) {
@@ -211,11 +287,11 @@ function renderLeaderboard(data) {
   const today = data.today || [];
   const allTime = data.all_time || [];
   leaderboardEl.innerHTML = `
-    <h2>Today's Winners</h2>
+    <h2>Today's winners</h2>
     ${today.length === 0
       ? `<p class="empty">No winners yet today. Be the first!</p>`
       : `<ol>${today.map(s => `<li><span>${escapeHtml(s.player_name)}</span><span>${s.guesses} ${s.guesses === 1 ? "guess" : "guesses"}</span></li>`).join("")}</ol>`}
-    <h2>All-Time</h2>
+    <h2>All-time</h2>
     ${allTime.length === 0
       ? `<p class="empty">No scores yet.</p>`
       : `<ol>${allTime.map(s => `<li><span>${escapeHtml(s.player_name)}</span><span>${s.wins} wins · avg ${Number(s.avg_guesses).toFixed(1)}</span></li>`).join("")}</ol>`}

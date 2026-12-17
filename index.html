@@ -4,17 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Doggle</title>
+  <meta name="theme-color" content="#0e1a38" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
     <h1>Doggle</h1>
-    <p class="tagline">Guess today's dog name. <span id="date-label"></span></p>
+    <p class="tagline">Name the dog in 5 guesses. <span id="date-label"></span></p>
   </header>
 
   <main>
     <div class="dog-wrap">
-      <img id="dog" alt="Today's dog" />
+      <img id="dog" alt="Today's dog to name" />
     </div>
 
     <div id="board" class="board"></div>
